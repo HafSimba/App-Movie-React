@@ -1,12 +1,42 @@
 import './CardMedia.css';
 
-interface CardMediaProps {
-  type?: 'movie' | 'series';
+type MediaType = 'movie' | 'series';
+
+interface MovieData {
+  backdropPath: string;
+  title: string;
+  voteAverage: number;
+  overview: string;
+  genres: string;
+  runtime: number;
 }
 
-function CardMedia({ type = 'movie' }: CardMediaProps) {
+interface SeriesData {
+  backdropPath: string;
+  name: string;
+  voteAverage: number;
+  overview: string;
+  genres: string;
+  numberOfSeasons: number;
+}
+
+export type CardMediaShared = {
+  backdropPath: string;
+  voteAverage: number;
+  overview: string;
+  genres: string;
+};
+
+export type CardMediaProps = {
+  type?: MediaType;
+  children?:
+    | React.ReactNode
+    | ((args: { type: MediaType; data: MovieData | SeriesData }) => React.ReactNode);
+};
+
+function CardMedia({ type = 'movie', children }: CardMediaProps) {
   // Dati statici per movie
-  const movieData = {
+  const movieData: MovieData = {
     backdropPath: 'https://via.placeholder.com/300x450/333/fff?text=Movie+Poster',
     title: 'Il Grande Film',
     voteAverage: 8.5,
@@ -16,7 +46,7 @@ function CardMedia({ type = 'movie' }: CardMediaProps) {
   };
 
   // Dati statici per serie
-  const seriesData = {
+  const seriesData: SeriesData = {
     backdropPath: 'https://via.placeholder.com/300x450/444/fff?text=Series+Poster',
     name: 'La Grande Serie',
     voteAverage: 9.2,
@@ -25,38 +55,27 @@ function CardMedia({ type = 'movie' }: CardMediaProps) {
     numberOfSeasons: 5
   };
 
-  if (type === 'movie') {
-    return (
-      <div className="card-media">
-        <div className="card-image">
-          <img src={movieData.backdropPath} alt={movieData.title} />
-          <div className="card-rating">{movieData.voteAverage}</div>
-        </div>
-        <div className="card-content">
-          <h3 className="card-title">{movieData.title}</h3>
-          <div className="card-meta">
-            <span className="card-runtime">{movieData.runtime} min</span>
-          </div>
-          <p className="card-genres">{movieData.genres}</p>
-          <p className="card-overview">{movieData.overview}</p>
-        </div>
-      </div>
-    );
+  const data = type === 'movie' ? movieData : seriesData;
+
+if (typeof children === 'function') {
+    return <>{(children as (args: { type: MediaType; data: MovieData | SeriesData }) => React.ReactNode)({ type, data })}</>;
   }
+
+  const title = type === 'movie' ? (movieData.title as string) : (seriesData.name as string);
 
   return (
     <div className="card-media">
       <div className="card-image">
-        <img src={seriesData.backdropPath} alt={seriesData.name} />
-        <div className="card-rating">{seriesData.voteAverage}</div>
+        <img src={seriesData.backdropPath} alt={title} />
+        <div className="card-rating">{data.voteAverage}</div>
       </div>
       <div className="card-content">
-        <h3 className="card-title">{seriesData.name}</h3>
+        <h3 className="card-title">{title}</h3>
         <div className="card-meta">
           <span className="card-seasons">{seriesData.numberOfSeasons} stagioni</span>
         </div>
-        <p className="card-genres">{seriesData.genres}</p>
-        <p className="card-overview">{seriesData.overview}</p>
+        <p className="card-genres">{data.genres}</p>
+        <p className="card-overview">{data.overview}</p>
       </div>
     </div>
   );
